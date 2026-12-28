@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACR-PCR pavement strength check</title>
+<meta name="claude:search" content="An ACR-PCR calculator and quick reference for pilots. Decode a reported PCR, compare it with aircraft ACR at actual weight, check tyre pressure and find weight limits. Light layout; successor to ACN-PCN.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef2f4;--panel:#fff;--ink:#14232e;--mute:#526572;--line:#c5d0d7;--blue:#0b5c8c;--sign:#ffd200;--ok:#d9f0df;--warn:#fff0bd;--bad:#fadbd7;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+main{max-width:46rem;margin:auto;padding:1.25rem}
+h1,h2{font-family:"Barlow Condensed",sans-serif;line-height:1.1;margin:0 0 .6rem}
+h1{font-size:2.2rem}h2{font-size:1.4rem}
+section{background:var(--panel);border:1px solid var(--line);padding:1rem;margin-top:1rem;border-radius:4px}
+label{display:block;font-weight:500;font-size:.9rem}
+input,select{width:100%;font:inherit;padding:.5rem;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink)}
+input:focus-visible,select:focus-visible{outline:3px solid var(--blue)}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem}
+#pcr{font:700 2rem "Barlow Condensed",sans-serif;background:var(--sign);border:3px solid var(--ink);text-align:center;letter-spacing:.06em;text-transform:uppercase}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;margin:.8rem 0 0}dt{color:var(--mute)}dd{margin:0;font-weight:500}
+.out{padding:.8rem;border-radius:3px;background:var(--bg);margin-top:.8rem;font-weight:500}
+.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.35rem .5rem;text-align:left}
+p{margin:.4rem 0}small{color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>ACR-PCR pavement strength check</h1>
+<p>Enter the runway’s reported PCR, then choose your aircraft and weight.</p>
+
+<section>
+<h2>Reported PCR</h2>
+<label for="pcr">From the AIP or chart, for example 760/F/B/X/T</label>
+<input id="pcr" value="760/F/B/X/T" autocomplete="off">
+<dl id="decode"></dl>
+</section>
+
+<section>
+<h2>Your aircraft</h2>
+<p id="which"></p>
+<div class="g">
+<label>Variant<select id="ac"></select></label>
+<label>Actual weight (t)<input id="w" type="number" inputmode="decimal"></label>
+</div>
+<p id="basis"></p>
+<div class="out" id="res" aria-live="polite"></div>
+<div class="out" id="tyre" aria-live="polite"></div>
+<p><small>Source: Boeing ACAP D6-58333 Rev Q (787, October 2025) and D6-58329-2 Rev G (777, December 2024). These are airport planning data, not operational data. Values are interpolated in a straight line between the two published weights. In the Boeing chart examples checked, this reads higher than the chart, sometimes by more than 10%, so use the chart or ICAO-ACR when the result is close. Check that the listed maximum taxi weight matches your airframe.</small></p>
+</section>
+
+<section>
+<h2>Qatar weights: ACR at MTOW</h2>
+<div class="scroll"><table id="qt"></table></div>
+<p><small>Straight-line estimates from Boeing planning data, rounded up. The 787-9 weights use the 255.4 t taxi weight curve.</small></p>
+</section>
+
+<section>
+<h2>Code reference</h2>
+<div class="scroll"><table>
+<tr><th>Subgrade</th><th>Elastic modulus E (MPa)</th><th>Standard value</th></tr>
+<tr><td>A, high</td><td>150 and above</td><td>200</td></tr>
+<tr><td>B, medium</td><td>100 to below 150</td><td>120</td></tr>
+<tr><td>C, low</td><td>60 to below 100</td><td>80</td></tr>
+<tr><td>D, ultra low</td><td>below 60</td><td>50</td></tr>
+</table></div>
+<div class="scroll"><table>
+<tr><th>Tyre code</th><th>Limit</th></tr>
+<tr><td>W</td><td>No limit</td></tr>
+<tr><td>X</td><td>1.75 MPa (254 psi)</td></tr>
+<tr><td>Y</td><td>1.25 MPa (181 psi)</td></tr>
+<tr><td>Z</td><td>0.50 MPa (73 psi)</td></tr>
+</table></div>
+</section>
+
+<section>
+<h2>Overload and ACN-PCN differences</h2>
+<p>ICAO’s guidance allows occasional movements with ACR up to 10% above PCR, on flexible and rigid pavements. It is not an automatic entitlement: the state or aerodrome may set different rules and require prior approval.</p>
+<p>ACR and PCR numbers are roughly ten times the old ACN and PCN values. Never compare an ACR with a PCN, or an ACN with a PCR.</p>
+<p>Subgrade is now defined by elastic modulus E for both pavement types, replacing CBR and k.</p>
+<p><small>Study and planning aid only. Operational decisions come from your AFM, FCOM, company manuals and the AIP.</small></p>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),num=i=>$(i).value===''?NaN:+$(i).value;
+const T={F:'Flexible',R:'Rigid'},S={A:'A, high',B:'B, medium',C:'C, low',D:'D, ultra low'},
+P={W:['no limit',Infinity],X:['up to 1.75 MPa (254 psi)',254],Y:['up to 1.25 MPa (181 psi)',181],Z:['up to 0.50 MPa (73 psi)',73]},
+M={T:'Technical evaluation',U:'Using aircraft experience'};
+const D=[
+["Qatar 787-8, MTOW 227.93 t",228383,113398,228,[550,590,690,910],[670,780,870,970],[270,270,280,310],[270,290,320,360],227930],
+["Qatar 787-9, MTOW 213 t",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340],213000],
+["Qatar 787-9, MTOW 238 t",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340],238000],
+["Qatar 787-9, MTOW 247.207 t",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340],247207],
+["777-300ER",352441,167829,221,[580,630,790,1230],[790,1010,1180,1360],[270,270,280,320],[260,300,350,420]],
+["777-200LR",348358,145149,218,[560,610,760,1180],[760,970,1140,1320],[230,230,240,260],[220,240,270,330]],
+["777F",348721,144378,218,[560,610,760,1180],[760,970,1140,1320],[230,230,240,260],[220,240,270,320]],
+["787-8",228383,113398,228,[550,590,690,910],[670,780,870,970],[270,270,280,310],[270,290,320,360]],
+["787-9 (255.4 t)",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340]],
+["787-9 (259.9 t)",259908,113398,229,[630,680,780,1010],[760,890,990,1100],[270,270,280,300],[260,280,310,350]],
+["787-10 (254.7 t)",254692,113398,236,[630,670,760,990],[750,870,970,1080],[280,280,280,300],[270,290,310,350]],
+["787-10 (261.0 t)",261042,124738,236,[650,690,790,1030],[780,910,1010,1120],[300,300,310,340],[300,330,360,400]]];
+D.forEach((d,i)=>$('ac').add(new Option(d[0],i)));
+function show(id,text,cls){const e=$(id);e.textContent=text;e.className='out '+(cls||'')}
+function run(){
+ const m=$('pcr').value.toUpperCase().replace(/\s/g,'').match(/^(?:PCR)?(\d+)\/?([FR])\/([ABCD])\/([WXYZ])\/([TU])$/);
+ if(!m){$('decode').innerHTML='';$('which').textContent='';show('res','Enter a PCR in the form number/F or R/A to D/W to Z/T or U.');show('tyre','Tyre check needs a valid PCR.');$('basis').textContent='';return}
+ const [,n,t,s,p,me]=m,pcr=+n;
+ $('decode').innerHTML=[['PCR value',pcr],['Pavement',T[t]],['Subgrade',S[s]],['Tyre pressure',P[p][0]],['Method',M[me]]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+ $('which').textContent=`Use ACR values for ${T[t].toLowerCase()} pavement, subgrade ${s}.`;
+ const d=D[$('ac').value],[,max,min,psi]=d,w1=min/1000,w2=max/1000,i="ABCD".indexOf(s);
+ const a2=d[t==='F'?4:5][i],a1=d[t==='F'?6:7][i],w=num('w');
+ $('basis').textContent=`Published points: ${a1} at ${w1.toFixed(1)} t, ${a2} at ${w2.toFixed(1)} t. Main tyre pressure ${psi} psi.`+(d[8]?` Qatar MTOW ${d[8]/1000} t.${w>d[8]/1000?' Your entered weight is above MTOW.':''}`:'');
+ if(psi<=P[p][1])show('tyre',`Tyre pressure is within code ${p}.`,'ok');
+ else show('tyre',`Tyre pressure exceeds code ${p}. Check with the aerodrome or company before operating.`,'bad');
+ if(!(w>0))return show('res','Enter your actual weight.');
+ if(w<w1||w>w2+.0005)return show('res',`Actual weight must be between ${w1.toFixed(1)} and ${w2.toFixed(1)} t.`,'bad');
+ const acr=a1+(a2-a1)*(w-w1)/(w2-w1);
+ const maxW=lim=>{const x=w1+(lim-a1)*(w2-w1)/(a2-a1),top=d[8]/1000||w2;return x<w1?`below ${w1.toFixed(1)} t`:x>top?`${top.toFixed(1)} t (${d[8]?'MTOW':'published maximum'})`:`${(Math.floor(x*10)/10).toFixed(1)} t`};
+ const [txt,cls]=acr<=pcr?['Within PCR.','ok']:acr<=pcr*1.1?['Above PCR but within 10%: occasional overload only, subject to local rules and approval.','warn']:['More than 10% above PCR: not acceptable without specific technical analysis and approval.','bad'];
+ show('res',`ACR ${Math.ceil(acr-1e-9)} against PCR ${pcr}. ${txt} Weight at PCR: ${maxW(pcr)}. Weight at PCR plus 10%: ${maxW(pcr*1.1)}.`,cls);
+}
+$('qt').innerHTML='<tr><th>Variant and MTOW</th><th>Type</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>'+D.filter(d=>d[8]).map(d=>[['F',4,6],['R',5,7]].map(([t,h,l])=>`<tr><td>${d[0].replace('Qatar ','').replace(', MTOW',',')}</td><td>${t}</td>${d[h].map((a,i)=>`<td>${Math.ceil(d[l][i]+(a-d[l][i])*(d[8]-d[2])/(d[1]-d[2])-1e-9)}</td>`).join('')}</tr>`).join('')).join('');
+document.addEventListener('input',run);run();
+</script>
+</body>
+</html>
