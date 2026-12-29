@@ -48,7 +48,7 @@ p{margin:.4rem 0}small{color:var(--mute)}
 <p id="basis"></p>
 <div class="out" id="res" aria-live="polite"></div>
 <div class="out" id="tyre" aria-live="polite"></div>
-<p><small>Source: Boeing ACAP D6-58333 Rev Q (787, October 2025) and D6-58329-2 Rev G (777, December 2024). These are airport planning data, not operational data. Values are interpolated in a straight line between the two published weights. In the Boeing chart examples checked, this reads higher than the chart, sometimes by more than 10%, so use the chart or ICAO-ACR when the result is close. Check that the listed maximum taxi weight matches your airframe.</small></p>
+<p><small>Source: Boeing ACAP D6-58333 Rev Q (787, October 2025) and D6-58329-2 Rev G (777, December 2024), and D6-86073 Rev G (777-9, September 2025, marked preliminary). These are airport planning data, not operational data. Values are interpolated in a straight line between the two published weights. In the Boeing chart examples checked, this reads higher than the chart, sometimes by more than 10%, so use the chart or ICAO-ACR when the result is close. Check that the listed maximum taxi weight matches your airframe.</small></p>
 </section>
 
 <section>
@@ -90,11 +90,12 @@ P={W:['no limit',Infinity],X:['up to 1.75 MPa (254 psi)',254],Y:['up to 1.25 MPa
 M={T:'Technical evaluation',U:'Using aircraft experience'};
 const D=[
 ["Qatar 787-8, MTOW 227.93 t",228383,113398,228,[550,590,690,910],[670,780,870,970],[270,270,280,310],[270,290,320,360],227930],
-["Qatar 787-9, MTOW 213 t",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340],213000],
+["Qatar 787-8, MTOW 213 t",228383,113398,228,[550,590,690,910],[670,780,870,970],[270,270,280,310],[270,290,320,360],213000],
 ["Qatar 787-9, MTOW 238 t",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340],238000],
 ["Qatar 787-9, MTOW 247.207 t",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340],247207],
 ["777-300ER",352441,167829,221,[580,630,790,1230],[790,1010,1180,1360],[270,270,280,320],[260,300,350,420]],
 ["777-200LR",348358,145149,218,[560,610,760,1180],[760,970,1140,1320],[230,230,240,260],[220,240,270,330]],
+["777-9 (preliminary)",352441,158757,224,[590,650,820,1280],[820,1040,1220,1400],[260,260,270,300],[250,280,330,400]],
 ["777F",348721,144378,218,[560,610,760,1180],[760,970,1140,1320],[230,230,240,260],[220,240,270,320]],
 ["787-8",228383,113398,228,[550,590,690,910],[670,780,870,970],[270,270,280,310],[270,290,320,360]],
 ["787-9 (255.4 t)",255372,113398,229,[620,660,750,970],[740,860,960,1070],[270,270,280,300],[260,280,310,340]],
